@@ -5,6 +5,7 @@ Maintainer: Varnish Software <opensource@varnish-software.com>
 Build-Depends:
  debhelper (>= 9),
  debhelper (>= 9.20160709) | dh-systemd,
+ dh_shell_completions,
  libedit-dev,
  libjemalloc-dev,
  libncurses-dev,

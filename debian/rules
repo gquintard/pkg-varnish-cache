@@ -39,7 +39,7 @@ VARNISHD_VRT = $(shell \
 
 # Main build rule, leave everything to debhelper
 %:
-	dh $@ --parallel
+	dh $@ --parallel --with shell_completions
 
 ifeq (,$(filter test,$(LOCAL_BUILD_OPTIONS)))
 # Disable automated build tests

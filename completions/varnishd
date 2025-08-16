@@ -1,0 +1,56 @@
+# bash completion for varnishd                               -*- shell-script -*-
+
+_varnishd() 
+{
+    local bail cur prev prevprev opts opts_with_args
+    COMPREPLY=()
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    prevprev="${COMP_WORDS[COMP_CWORD-2]}"
+
+    if [[ ${prev} == -j ]] ; then
+        COMPREPLY=( $(compgen -W "linux unix none" -- ${cur}) )
+        return 0
+    fi
+
+    if [[ ${prev} == -p ]]; then
+        opts="$(varnishd -x parameter | awk '/^~~~/ {if (p) print p} {p = $1}')"
+        COMPREPLY=( $(compgen -W "${opts}" -- ${cur}) )
+        return 0
+    fi
+
+    if [[ ${prev} == -x ]] ; then
+        COMPREPLY=( $(compgen -W "builtin cli options optstring parameter vsl" -- ${cur}) )
+        return 0
+    fi
+
+    if [[ ${prev} == -f ]] || \
+       [[ ${prev} == -I ]] || \
+       [[ ${prev} == -P ]] || \
+       [[ ${prev} == -S ]] ; then
+        COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
+        return 0
+    fi
+
+    # bail if the previous switch required an argument
+    bail=
+    opts_with_args="$(varnishd -x optstring | \
+                      sed -E \
+                          -e 's/[^:]+$//' \
+                          -e 's/[^:]*(.):/\1/g' \
+                          -e  's/(.)/-\1 /g')"
+    bail="$(compgen -W "$opts_with_args" -- ${prev})"
+    # also bail if the current position is the expected value for a parameter
+    if [[ ${prevprev} == -p ]] && [[ ${prev} != *=* ]]; then
+       bail=parameter
+    fi
+
+    if [[ -n "$bail" ]]; then
+            return 0
+    fi
+
+    opts="$(varnishd -x optstring | tr -d ':?' | sed -E 's/(.)/-\1 /g')"
+    COMPREPLY=( $(compgen -W "${opts}" -- ${cur}) )
+    return 0
+}
+complete -F _varnishd varnishd

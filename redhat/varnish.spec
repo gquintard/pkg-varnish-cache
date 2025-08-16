@@ -4,6 +4,7 @@
 %global _lto_cflags %{nil}
 %global _use_internal_dependency_generator 0
 %global __find_provides %{_builddir}/%{srcname}/find-provides %__find_provides
+%global completions_dir %( pkg-config --variable=completionsdir bash-completion )
 
 
 Summary: High-performance HTTP accelerator
@@ -112,6 +113,8 @@ mkdir -p %{buildroot}%{_unitdir}
 install -D -m 0644 varnish.service %{buildroot}%{_unitdir}/varnish.service
 install -D -m 0644 varnishncsa.service %{buildroot}%{_unitdir}/varnishncsa.service
 install -D -m 0755 varnishreload %{buildroot}%{_sbindir}/varnishreload
+
+install -m 0644 completions/varnishd %{buildroot}%{completions_dir}
 
 echo %{_libdir}/%{name} > %{buildroot}%{_sysconfdir}/ld.so.conf.d/%{name}-%{_arch}.conf
 
